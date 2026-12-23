@@ -7,7 +7,7 @@
   import Content from './Content.svelte'
   window['dbg'] = window.location.href.includes('?debug')
   window['dbg'] && console.log('\n---debug messaging enabled---\n\n')
-  import { getAuth, accessToken } from '$lib/auth.js'
+  import { getAuth, getToken } from '$lib/auth.js'
   import { getData, data } from '$lib/data.js'
 </script>
 
@@ -21,7 +21,7 @@
         {#await getAuth()}
           <Spinner message={'Logging in...'} />
         {:then _}
-          {#await getData($accessToken)}
+          {#await getData(getToken)}
             <Spinner message={'Getting data...'} />
           {:then _}
             <Content />

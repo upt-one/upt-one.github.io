@@ -19,9 +19,6 @@ export const mockUser = {
     localAccountId: 'mock-local-id',
 };
 
-// Stub access token — never sent to a real API in mock mode.
-export const mockAccessToken = 'mock-access-token-not-real';
-
 // Fixtures auto-load via import.meta.glob (closes the #10 manual-import ritual):
 // in THIS repo mocks/*.json exist and get bundled for dev/CI; on upt-one.github.io
 // the mocks/ dir does not travel with the shipped source, the glob matches nothing
