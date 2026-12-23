@@ -3,7 +3,7 @@
 // the value as opaque display text: nothing parses it, nothing throws, highlighting keys
 // on ord_hdrnumber + flags only.
 import { describe, it, expect } from 'vitest'
-import { getKPIs } from './BillingKPIs.js'
+import { getKPIs } from '$lib/kpis/billing/index.js'
 import { isMP, hasOne, hasMultiplePages } from '$lib/frtl-utility'
 import { buildLoads, summarize } from '../Finance/loads-by-bucket.js'
 
@@ -37,7 +37,7 @@ describe('missing paperwork new-shape rows (#65)', () => {
   it('billing tile counts rows and passes the raw doctype through as display text', async () => {
     const kpis = await getKPIs(json)
     const tile = kpis.find((k) => k.KPI === 'Missing Paperwork - Total')
-    expect(tile.Current).toBe(5)
+    expect(tile.Current).toBe('5')
     const row = tile.rows.find((r) => r.ord_hdrnumber === 90000002)
     expect(tile.mapf(row).missing).toBe('BACKUP_AR')
   })

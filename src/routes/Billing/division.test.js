@@ -1,7 +1,7 @@
 // #46 contract: the feeds emit RAW db names (revtype1 = company, revtype2 = terminal) and the
 // page reads the V2 tables only. "Terminal"/"Division" are UI labels, never data columns.
 import { describe, it, expect } from 'vitest'
-import { getKPIs } from './BillingKPIs.js'
+import { getKPIs } from '$lib/kpis/billing/index.js'
 
 const iso = (d) => `2026-07-2${d}T00:00:00.0000000+00:00`
 const inv = (n, div, term, status, charge) => ({

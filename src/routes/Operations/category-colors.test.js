@@ -1,9 +1,9 @@
 // every category the feeds send gets a color of its own (#146). the names are the ones in
 // LoadsByTypeV2.sql, AvgDailyLoadsV2.sql and DriversByFleetByTerminalV1.sql
 import { it, expect } from 'vitest'
-import { getConfig as loadsByType } from './LoadsByType.js'
-import { getConfig as loadsByMonth } from './AverageLoadsByMonth.js'
-import { getConfig as driversByFleet } from './DriversByFleetByTerminal.js'
+import loadsByType from '$lib/kpis/operations/loads-by-type.js'
+import loadsByMonth from '$lib/kpis/operations/average-loads-by-month.js'
+import driversByFleet from '$lib/kpis/operations/drivers-by-fleet.js'
 
 const loads = ['AGG', 'DRY', 'CHM', 'GAS', 'OTH']
 const fleets = ['WTR', 'DRY', 'CHM', 'GAS', 'OTH']
@@ -16,16 +16,15 @@ const d = {
     ICDriversByTerminalV1: [],
   },
 }
-const colors = async (getConfig) =>
-  Object.fromEntries((await getConfig(d)).data.datasets.map((x) => [x.label, x.backgroundColor]))
+const colors = (card) => Object.fromEntries(card.compute(d).data.datasets.map((x) => [x.label, x.backgroundColor]))
 
 it.each([['loads by type', loadsByType], ['loads by month', loadsByMonth], ['drivers by fleet', driversByFleet]])(
-  '%s: five categories, five colors', async (_, getConfig) => {
-    const used = Object.values(await colors(getConfig))
+  '%s: five categories, five colors', (_, card) => {
+    const used = Object.values(colors(card))
     expect(used.filter(Boolean)).toHaveLength(5)
     expect(new Set(used).size).toBe(5)
   })
 
-it('water is the same blue on every card', async () => {
-  expect((await colors(loadsByType)).AGG).toBe((await colors(driversByFleet)).WTR)
+it('water is the same blue on every card', () => {
+  expect(colors(loadsByType).AGG).toBe(colors(driversByFleet).WTR)
 })

@@ -13,7 +13,7 @@ export default {
   id: 'tractors',
   title: 'Tractors/Terminal',
   size: 12,
-  total: (chart) => chart.data.datasets[0].data.reduce((a, b) => a + b, 0),
+  total: (chart) => chart.data.datasets[0].data.reduce((a, b) => a + b),
   compute: ({ OperationsV1: { TractorsV1: rows, DriversByFleetByTerminalV1: drivers, ICDriversByTerminalV1: ic } }) =>
     bar(
       rows.map((x) => x.Terminal),

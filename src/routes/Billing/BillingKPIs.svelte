@@ -6,7 +6,7 @@
   const tds = writable(new Date())
   import BillingKPIsRow from './BillingKPIsRow.svelte'
   import { data } from '$lib/data.js'
-  import { getKPIs } from './BillingKPIs.js'
+  import { getKPIs } from '$lib/kpis/billing/index.js'
   const size = 12
   const title = 'Billing'
 

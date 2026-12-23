@@ -14,7 +14,9 @@ export default {
     const rows = RunoutsPerDayV1.map((row) => Object.values(row))
     return [...rows, [
       'Total',
-      ...counts.map((i) => rows.reduce((a, row) => a + row[i], 0)),
+      // no start value, so an empty table fails the card. every terminal with an order has a row,
+      // alarm or not, so no rows means a bad read
+      ...counts.map((i) => rows.map((row) => row[i]).reduce((a, b) => a + b)),
       ...billtos.map((i) => merged(rows, i)),
     ]]
   },

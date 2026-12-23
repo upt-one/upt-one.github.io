@@ -6,14 +6,14 @@
   const tds = writable(new Date());
   // import KpiRow from './kpirow.svelte'
   import { data } from "$lib/data.js";
-  import { getKPI } from "./kpi.js";
+  import pmDue from "$lib/kpis/maintenance/pm-due.js";
   import Table from "./PMDueTable.svelte";
   const size = 12;
   const title = "PM Due";
   const _getKPIs = async (d) => {
     const json = d;
     const ds0 = json.MaintenanceV1;
-    const retval = await getKPI(d);
+    const retval = pmDue.compute(d);
     tds.set(ds0.tds); //don't update tds until retval is returned without errors
     return retval;
   };

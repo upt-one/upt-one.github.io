@@ -6,14 +6,13 @@
   import { writable } from 'svelte/store'
   const tds = writable(new Date())
   import { data } from '$lib/data.js'
-  import { getConfig } from './LoadsByType.js'
-  const size = 12
-  const title = ['Loads/Type','6 Weeks']
+  import card from '$lib/kpis/operations/loads-by-type.js'
+  const { size, title } = card
 
   const _getConfig = async (d) => {
     const json = d
     const ds0 = json.OperationsV1
-    const retval = await getConfig(d)
+    const retval = await card.compute(d)
     tds.set(ds0.tds) //don't update tds until retval is returned without errors
     return retval
   }

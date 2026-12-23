@@ -5,19 +5,19 @@
   import CardError from '$lib/CardError.svelte'
   import CardLoading from '$lib/CardLoading.svelte'
   import { data } from '$lib/data.js'
-  import { getConfig } from './Tractors.js'
+  import card from '$lib/kpis/operations/tractors.js'
   
   import { writable } from 'svelte/store'
   const tds = writable(new Date())
-  const title = writable('Tractors/Terminal')
-  const size = 12
+  const title = writable(card.title)
+  const { size } = card
 
   const _getConfig = async (d) => {
     const json = d
     const ds0 = json.OperationsV1
-    const retval = await getConfig(d)
+    const retval = await card.compute(d)
     tds.set(ds0.tds) //don't update tds until retval is returned without errors
-    const x = retval.data.datasets[0]?.data.reduce((a,b)=> a+b)
+    const x = card.total(retval)
     if(x) {title.set([$title,`Total: ${x}`])}
     return retval
   }

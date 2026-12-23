@@ -5,17 +5,16 @@
   import CardError from '$lib/CardError.svelte'
   import CardLoading from '$lib/CardLoading.svelte'
   import { data } from '$lib/data.js'
-  import { getConfig } from './LoadsByBillToByTerminal.js'
+  import card from '$lib/kpis/operations/loads-by-billto.js'
   
   import { writable } from 'svelte/store'
   const tds = writable(new Date())
-  const title = 'Loads/BillTo by Terminal'
-  const size = 12
+  const { size, title } = card
   
   const _getConfig = async (d) => {
     const json = d
     const ds0 = json.OperationsV1
-    const retval = await getConfig(d)
+    const retval = await card.compute(d)
     tds.set(ds0.tds) //don't update tds until retval is returned without errors
     return retval
   }
