@@ -7,7 +7,8 @@ export const addDays = (date, days) => {
 export const addMonths = (date, months) => {
     if (months === 0) return date;
     const copy = new Date(Number(date))
-    copy.setMonth(date.getMonth() + months)
+    // the first of that month. keeping the day would turn dec 31 less a month into nov 31, dec 1
+    copy.setMonth(date.getMonth() + months, 1)
     return copy
 }
 // Date.prototype.addDays = function (days) {
