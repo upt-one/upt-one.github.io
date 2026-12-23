@@ -9,7 +9,7 @@
   
   import { writable } from 'svelte/store'
   const tds = writable(new Date())
-  const title = writable('Loads/BillTo by Terminal')
+  const title = 'Loads/BillTo by Terminal'
   const size = 12
   
   const _getConfig = async (d) => {
