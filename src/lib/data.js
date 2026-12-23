@@ -4,26 +4,49 @@ export const data = writable(null);
 import { graphContentEndpoint } from "./graph.config";
 import { callMSGraph } from './graph';
 import { unzipRaw } from 'unzipit';
-import { compress, decompress } from 'lz-string';
+import { getZip, putZip, keepOnly } from './zip-cache';
 import { useMock, useLocalData } from './env';
 import { mockData } from './mock';
 
-const writeCache = async (key, val) => {
-  window["dbg"] && console.log("updating cache for", key);
-  localStorage.setItem(key, compress(JSON.stringify(val)));
+const dbg = (...x) => window["dbg"] && console.log(...x);
+
+const unpack = async (bytes) => {
+  const { entries } = await unzipRaw(bytes);
+  return entries[0].json();
 }
-const readCache = async (key) => {
-  window["dbg"] && console.log("using cache for", key);
-  return JSON.parse(decompress(localStorage.getItem(key)))
+
+const download = async (url) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`download failed: ${response.status} ${response.statusText}`);
+  return response.arrayBuffer();
 }
-const fetchAndCache = async (fileData) => {
-  const { entries } = await unzipRaw(fileData["@microsoft.graph.downloadUrl"]);
-  const entry = entries[0];
-  let json = await entry.json();
-  fileData.json = json;
-  writeCache(fileData.name, fileData);
-  window["dbg"] && console.log("using fresh data for", fileData.name);
+
+// graph's listing says which version is current. the cached zip is used only when it is that one.
+const fromCache = async ({ name, lastModifiedDateTime }) => {
+  const cached = await getZip(name);
+  if (!lastModifiedDateTime || cached?.version !== lastModifiedDateTime) throw new Error('not cached');
+  const json = await unpack(cached.bytes);
+  dbg("using cache for", name);
   return json;
+}
+
+const fromSharePoint = async ({ name, lastModifiedDateTime, "@microsoft.graph.downloadUrl": url }) => {
+  const bytes = await download(url);
+  const json = await unpack(bytes);
+  // the page does not wait for the save, and a save that fails only costs the next visit a download
+  if (lastModifiedDateTime) putZip(name, lastModifiedDateTime, bytes).catch(e => dbg("not cached", name, e));
+  dbg("using fresh data for", name);
+  return json;
+}
+
+// these three used to be kept in localStorage, unpacked and compressed again (#136). a browser
+// that denies localStorage throws on touching it, and has no old copies to drop.
+const dropOldCopies = () => {
+  try {
+    ["BillingV1.zip", "OperationsV1.zip", "MaintenanceV1.zip"].forEach(x => localStorage.removeItem(x));
+  } catch (e) {
+    dbg("old copies not dropped", e);
+  }
 }
 
 export const getData = async (accessToken) => {
@@ -34,44 +57,19 @@ export const getData = async (accessToken) => {
   }
 
   const endpoint = useLocalData ? graphContentEndpoint.replace('https://graph.microsoft.com', '/__graph') : graphContentEndpoint;
-  let graphdata = await callMSGraph(endpoint, accessToken);
-  
-  //if we need to filter out file(s) for testing, can be done here.
-  //graphdata = graphdata.filter(x => !["billing.zip",].includes(x.name));
+  const files = await callMSGraph(endpoint, accessToken);
 
-  //remove files from localstorage if they were not returned from graph
-  const lsFileKeys = Object.keys(localStorage).filter(x => x.endsWith(".zip"));
-  const grFileKeys = graphdata.map(x => x.name);
-  lsFileKeys.filter(x => !grFileKeys.includes(x)).forEach(x => {
-    window["dbg"] && console.log("removing old cache entry", x);
-    localStorage.removeItem(x)
-  });
+  dropOldCopies();
+  keepOnly(files.map(x => x.name)).catch(e => dbg("cache not cleaned", e));
 
   // a file that fails to download is left out, so only the cards that read it show an error (#29)
-  const loadFile = f => tryGetFromCache(f)
-    .catch(() => fetchAndCache(f))
+  const loadFile = f => fromCache(f)
+    .catch(() => fromSharePoint(f))
     .catch(e => {
       console.error(`skipping ${f.name}`, e);
       return {};
     });
-  const merged = Object.assign({}, ...await Promise.all(graphdata.map(loadFile)));
+  const merged = Object.assign({}, ...await Promise.all(files.map(loadFile)));
   data.set(merged);
   window["dbg"] && (window.json = merged);
 }
-
-const tryGetFromCache = async fileData => {
-  try {
-    let fileDataCache = await readCache(fileData.name);
-    let json = fileDataCache.json;
-    if (fileData.lastModifiedDateTime === fileDataCache.lastModifiedDateTime) {
-      return Promise.resolve(json);
-    } else {
-      window["dbg"] && console.log("cache outdated for", fileData.name);
-      return Promise.reject("cache outdated");
-    }
-  }
-  catch {
-    window["dbg"] && console.log("cache missing for", fileData.name)
-    return Promise.reject("missing cache");
-  }
-};

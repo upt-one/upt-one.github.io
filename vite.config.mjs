@@ -17,6 +17,8 @@ export default defineConfig({
   plugins: [svelte(), ...(process.env.VITE_LOCAL_DATA
     ? [(await import(new URL('../scripts/local-graph.mjs', import.meta.url).href)).default()]
     : [])],
+  // the browser tests run this server beside the mock one, and two can't share a cache folder
+  cacheDir: process.env.VITE_LOCAL_DATA ? 'node_modules/.vite-local' : undefined,
   build: {
     outDir: 'build', // output to build to conform to existing build scripts
     rollupOptions: {

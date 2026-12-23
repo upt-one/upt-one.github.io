@@ -2,7 +2,7 @@
   "name": "@frtl/kpi-dashboard",
   "version": "1.0.0",
   "private": true,
-  "description": "FRTL/UPT KPI dashboard — Svelte SPA. Source-of-truth for upt-one.github.io (and future kpi.pth.io + otl-upt) deploy targets.",
+  "description": "FRTL/UPT KPI dashboard — Svelte SPA. Source-of-truth for upt-one.github.io.",
   "scripts": {
     "dev": "vite",
     "dev:mock": "VITE_USE_MOCK=1 vite",
@@ -21,7 +21,6 @@
     "bootstrap": "^5.3.8",
     "chart.js": "^4.5.1",
     "happy-dom": "^14.12.3",
-    "lz-string": "^1.5.0",
     "svelte": "^4.2.20",
     "svelte-spa-router": "^4.0.1",
     "unzipit": "^1.4.3",
