@@ -142,6 +142,7 @@ export const LoadStatusColors = {
 
 export const FleetColors = {
     WTR: '#7baaf7', //'#4285F4',
+    AGG: '#7baaf7', // water again, by the name the load feeds send (#146)
     GAS: '#84c98a', //'#4FB258',
     OTH: '#f6f6f6', //'#F2F2F2',
     DRY: '#ffd945', //'#F5C300',
