@@ -5,9 +5,9 @@ import { mockData } from './mock';
 
 export const data = writable(null);
 
-// sharepoint is the live source. ?data=blob on the url reads the staged copy instead, so it can
-// be checked on the real site before anyone is switched (docs/data-plane.md).
-const defaultSource = 'sharepoint';
+// blob storage is the live source. ?data=sharepoint on the url reads the other copy for one visit
+// (docs/data-plane.md). local dev has no sign-in and its proxy only knows sharepoint (#89).
+const defaultSource = useLocalData ? 'sharepoint' : 'blob';
 
 export const getData = async (getToken) => {
   const json = useMock

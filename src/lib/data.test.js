@@ -14,14 +14,14 @@ const getToken = async () => 'token'
 beforeEach(() => data.set(null))
 afterEach(() => vi.unstubAllGlobals())
 
-it('puts the feeds in the store, from sharepoint unless told otherwise', async () => {
+it('puts the feeds in the store, from blob unless told otherwise', async () => {
   await getData(getToken)
   expect(get(data)).toEqual({ BillingV1: { a: 1 } })
-  expect(loadFeeds).toHaveBeenLastCalledWith(getToken, { source: 'sharepoint' })
+  expect(loadFeeds).toHaveBeenLastCalledWith(getToken, { source: 'blob' })
 })
 
-it('?data=blob reads the staged copy', async () => {
-  vi.stubGlobal('location', { search: '?debug&data=blob' })
+it('?data=sharepoint reads the other copy', async () => {
+  vi.stubGlobal('location', { search: '?debug&data=sharepoint' })
   await getData(getToken)
-  expect(loadFeeds).toHaveBeenLastCalledWith(getToken, { source: 'blob' })
+  expect(loadFeeds).toHaveBeenLastCalledWith(getToken, { source: 'sharepoint' })
 })

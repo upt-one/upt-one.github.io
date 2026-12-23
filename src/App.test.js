@@ -76,7 +76,17 @@ for (const source of ['sharepoint', 'blob']) {
   })
 }
 
-it('signed in: one silent call for graph, then the listing with that token', async () => {
+it('signed in: one silent call for storage, then the three files with that token', async () => {
+  render(App)
+  await waitFor(() => expect(get(data)).toEqual({}))
+  expect(msal.acquireTokenSilent.mock.calls).toEqual([[{ scopes: ['https://storage.azure.com/user_impersonation'], account }]])
+  expect(fetch.mock.calls.map(([url]) => url.split('/').at(-1))).toEqual(['billing.zip', 'operations.zip', 'maintenance.zip'])
+  expect(fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer the-token')
+  expect(msal.loginRedirect).not.toHaveBeenCalled()
+})
+
+it('signed in with ?data=sharepoint: one silent call for graph, then the listing with that token', async () => {
+  vi.stubGlobal('location', Object.assign(new URL('http://localhost:3000/?data=sharepoint'), { reload() {} }))
   render(App)
   await waitFor(() => expect(get(data)).toEqual({}))
   expect(msal.acquireTokenSilent.mock.calls).toEqual([[{ scopes: ['User.Read', 'Files.Read.All'], account }]])
