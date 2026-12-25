@@ -1,5 +1,5 @@
 // the billing page, top to bottom. to add a kpi, write its file and put it in this list.
-import { date_diff_indays } from '../../frtl-utility.js'
+import { date_diff_indays, feedDay } from '../../frtl-utility.js'
 import { readSets } from '../sets.js'
 import nonCompletions from './non-completions.js'
 import lateCompletions from './late-completions.js'
@@ -43,7 +43,8 @@ export const rowsOf = (kpi, sets, age) => {
 // same shape and order as routes/Billing/BillingKPIs.js getKPIs, plus a stable id per kpi
 export const getKPIs = async (data, division = '') => {
   const sets = readSets(data, division)
-  const age = (date) => date_diff_indays(date, data.BillingV1.tds)
+  const today = feedDay(data.BillingV1.tds) // once, not per row
+  const age = (date) => date_diff_indays(date, today)
   return billing.map((kpi) => {
     const rows = rowsOf(kpi, sets, age)
     return { id: kpi.id, KPI: kpi.title, Current: kpi.current(rows), Goal: kpi.goal, rows, ...kpi.detail }
