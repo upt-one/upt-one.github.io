@@ -2,6 +2,7 @@
 // alias, so any front end can import it.
 import * as sharepoint from './sharepoint.js'
 import * as blob from './blob.js'
+import { track } from '../telemetry.js'
 
 const sources = { sharepoint, blob }
 
@@ -9,6 +10,7 @@ const sources = { sharepoint, blob }
 // returns every feed merged into one object: { BillingV1: {...}, EbeV1, OperationsV1, MaintenanceV1 }
 export const loadFeeds = async (getToken, { source = 'sharepoint', ...options } = {}) => {
   if (!Object.hasOwn(sources, source)) throw new Error(`no data source called ${source}`)
+  const began = performance.now()
 
   // no token means nobody is signed in, or the page is on its way to the sign-in page. read nothing
   const requireToken = async (scopes) => {
@@ -23,5 +25,8 @@ export const loadFeeds = async (getToken, { source = 'sharepoint', ...options } 
     console.error(`skipping ${name}`, e)
     return {}
   })))
+  // ready counts from the start of the page load, so the app's own download and the token are in it
+  const ready = performance.now()
+  track('load', { source }, { ready: Math.round(ready), feeds: Math.round(ready - began) })
   return Object.assign({}, ...parts)
 }

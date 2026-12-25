@@ -1,7 +1,11 @@
+import { track } from './telemetry.js'
+
 // o = object to serialize to csv
 // h = array of strings to use for header values if not the prop names
 // n = name of the file, default to data, always appends csv
-export const downloadcsv = (o, h, n = 'data') => {
+// kpi = its id, for the usage count. the file name can hold a terminal or company, so that isn't sent
+export const downloadcsv = (o, h, n = 'data', kpi) => {
+    track('csv', { kpi })
     downloadFile(toCSV(o, h), n + '.csv', 'text/csv');
 }
 // quotes inside a cell are doubled. a text cell starting with = + - @ tab or CR gets a leading '

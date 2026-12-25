@@ -4,6 +4,7 @@
   // dataset. The join and rollup live in loads-by-bucket.js so they can be tested.
   import { data } from '$lib/data.js'
   import { downloadcsv } from '$lib/csvdownloader'
+  import { track } from '$lib/telemetry.js'
   import Card from '$lib/Card.svelte'
   import {
     buildLoads, missingFeeds, summarize, applyFilters, groupLoads, toExportRows, DNI, MP, BOTH,
@@ -56,8 +57,13 @@
   // `closed` map this started as) means the empty initial state IS all-collapsed, so
   // arriving on the page shows the company rollup rather than every load in the fleet.
   let open = {}
-  const toggle = (k) => (open = { ...open, [k]: !open[k] })
+  const opened = (level) => track('drilldown', { kpi: 'loads-by-bucket', level })
+  const toggle = (k, level) => {
+    open = { ...open, [k]: !open[k] }
+    if (open[k]) opened(level)
+  }
   const expandAll = () => {
+    opened('all')
     const next = {}
     for (const g of groups) {
       next[g.company] = true
@@ -72,9 +78,9 @@
   }
 
   const stamp = () => new Date().toISOString().substring(0, 10)
-  const exportAll = () => downloadcsv(toExportRows(filtered), null, `loads-by-bucket-${stamp()}`)
+  const exportAll = () => downloadcsv(toExportRows(filtered), null, `loads-by-bucket-${stamp()}`, 'loads-by-bucket')
   const exportRows = (rows, name) =>
-    downloadcsv(toExportRows(rows), null, `loads-by-bucket-${name}-${stamp()}`)
+    downloadcsv(toExportRows(rows), null, `loads-by-bucket-${name}-${stamp()}`, 'loads-by-bucket')
 </script>
 
 <Card size="12" title="Loads by Bucket (DNI + Missing Paperwork)" {tds}>
@@ -175,7 +181,7 @@
           <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center bg-light p-2">
             <button
               class="btn btn-sm btn-link text-decoration-none text-dark fw-bold text-nowrap"
-              on:click={() => toggle(g.company)}>
+              on:click={() => toggle(g.company, 'company')}>
               {open[g.company] ? '▾' : '▸'} {g.company}
             </button>
             <div class="d-flex flex-wrap gap-1 align-items-center">
@@ -198,7 +204,7 @@
                 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center px-3 py-2">
                   <button
                     class="btn btn-sm btn-link text-decoration-none text-dark text-nowrap"
-                    on:click={() => toggle(tkey)}>
+                    on:click={() => toggle(tkey, 'terminal')}>
                     {open[tkey] ? '▾' : '▸'} {t.terminal}
                   </button>
                   <div class="d-flex flex-wrap gap-1 align-items-center">

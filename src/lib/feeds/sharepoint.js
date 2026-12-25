@@ -3,6 +3,7 @@ import { unpack } from './unpack.js';
 import { graphContentEndpoint } from '../graph.config.js';
 import { callMSGraph } from '../graph.js';
 import { getZip, putZip, keepOnly } from '../zip-cache.js';
+import { track } from '../telemetry.js';
 
 const scopes = ['User.Read', 'Files.Read.All'];
 const dbg = (...x) => globalThis.dbg && console.log(...x);
@@ -19,6 +20,8 @@ const fromCache = async ({ name, lastModifiedDateTime }) => {
   if (!lastModifiedDateTime || cached?.version !== lastModifiedDateTime) throw new Error('not cached');
   const json = await unpack(cached.bytes);
   dbg("using cache for", name);
+  // no file name: this reads whatever is in the folder, so the name isn't ours
+  track('feed', { source: 'sharepoint', cache: 'hit' });
   return json;
 }
 
@@ -28,6 +31,7 @@ const fromSharePoint = async ({ name, lastModifiedDateTime, "@microsoft.graph.do
   // the page does not wait for the save, and a save that fails only costs the next visit a download
   if (lastModifiedDateTime) putZip(name, lastModifiedDateTime, bytes).catch(e => dbg("not cached", name, e));
   dbg("using fresh data for", name);
+  track('feed', { source: 'sharepoint', cache: 'miss' });
   return json;
 }
 

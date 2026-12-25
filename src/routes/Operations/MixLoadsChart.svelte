@@ -28,7 +28,7 @@
       <button
         type="button"
         class="btn btn-outline-primary"
-        on:click={() => downloadcsv(config.rows, null, `Mix Loads Data`)}>
+        on:click={() => downloadcsv(config.rows, null, `Mix Loads Data`, card.id)}>
         Download Data
       </button>
     </div>

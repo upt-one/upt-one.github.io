@@ -1,5 +1,6 @@
 <script>
   import Table from "$lib/Table.svelte";
+  import { track } from "$lib/telemetry.js";
   import { writable } from "svelte/store";
 
   export let rows = [];
@@ -8,10 +9,12 @@
 
   let expandedRows = writable([]);
 
-  const toggleRow = ({ [keyName]: k }) =>
+  const toggleRow = ({ [keyName]: k }) => {
+    if (!$expandedRows.includes(k)) track("drilldown", { kpi: "pm-due", level: "terminal" });
     expandedRows.update((n) =>
       $expandedRows.includes(k) ? n.filter((i) => i !== k) : [...n, k]
     );
+  };
 
   const getRowDetails = (k) =>
     rowDetails

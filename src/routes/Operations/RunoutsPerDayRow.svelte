@@ -1,4 +1,5 @@
 <script>
+  import { track } from '$lib/telemetry.js'
   export let row
   export let totalrow = false
   let hasdata =
@@ -15,6 +16,7 @@
   class:table-dark={totalrow}
   on:click={() => {
     show = !show
+    if (show) track('drilldown', { kpi: 'low-level-alarms', level: 'terminal' })
   }}>
   <td class="text-start" class:border={show&&!totalrow}>{row[0]}</td>
   <td>{fmtNums(row[1])}</td>

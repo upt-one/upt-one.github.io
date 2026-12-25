@@ -15,7 +15,7 @@ const files = {
 let missing
 const fetchZip = vi.fn(async (url) => {
   const feed = url.split('/').at(-1).replace('.zip', '')
-  return { ok: feed !== missing, status: 404, statusText: 'Not Found', arrayBuffer: async () => JSON.stringify(files[feed]) }
+  return { ok: feed !== missing, status: 404, statusText: 'Not Found', headers: new Headers(), arrayBuffer: async () => JSON.stringify(files[feed]) }
 })
 vi.stubGlobal('fetch', fetchZip)
 beforeEach(() => { vi.clearAllMocks(); missing = null })

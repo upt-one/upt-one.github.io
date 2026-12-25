@@ -55,11 +55,11 @@
     </td>
   {/if}
   <td class="p-0">
-    <ToggleButton bind:show />
+    <ToggleButton bind:show opens={{ kpi: kpi.id, level: 'group' }} />
     {#if !kpi.isDriverStats}
       <button
         class="btn btn-sm btn-secondary"
-        on:click={() => downloadcsv(kpi.csvf ? rows.map(kpi.csvf) : rows, kpi.hdrs, t)}>
+        on:click={() => downloadcsv(kpi.csvf ? rows.map(kpi.csvf) : rows, kpi.hdrs, t, kpi.id)}>
         CSV
       </button>
     {/if}

@@ -34,7 +34,7 @@
   <td>{kpi.Current}</td>
   <td>{kpi.Goal}</td>
   <td>
-    <ToggleButton bind:show />
+    <ToggleButton bind:show opens={{ kpi: kpi.id, level: 'kpi' }} />
   </td>
 </tr>
 {#if showMPS}

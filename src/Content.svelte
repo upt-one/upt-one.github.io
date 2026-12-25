@@ -6,6 +6,7 @@
   import Router from "svelte-spa-router";
   import { wrap } from "svelte-spa-router/wrap";
   import Billing from "./routes/Billing/Billing.svelte";
+  import { track } from "$lib/telemetry.js";
   const routes = {
     "/": Billing,
     "/Maint": wrap({ asyncComponent: () => import("./routes/Maint/Maint.svelte") }),
@@ -14,4 +15,5 @@
   };
 </script>
 
-<Router {routes} />
+<!-- detail.route is the key in routes above, not what is in the address bar -->
+<Router {routes} on:routeLoaded={({ detail }) => track('route', { route: detail.route.toLowerCase() })} />
