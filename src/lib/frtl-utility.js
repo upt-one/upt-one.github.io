@@ -70,9 +70,10 @@ export const convertToDate = tds => new Date(parseInt(tds.substr(6)))
 // the rows carry the sql server's eastern dates. the file's own stamp (tds) is utc, which from 7pm
 // eastern already says tomorrow, so a utc stamp is put in eastern time first (#159).
 // anything that isn't a yyyy-mm-dd string, a Date included, goes through new Date() as before.
-const eastern = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' }) // yyyy-mm-dd
+const eastern = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' })
+export const easternDay = x => eastern.format(new Date(x)) // yyyy-mm-dd
 export const feedDay = x => {
-    const day = /^\d{4}-.*(Z|[+-]00:00)$/.test(x) ? eastern.format(new Date(x)) : x
+    const day = /^\d{4}-.*(Z|[+-]00:00)$/.test(x) ? easternDay(x) : x
     const m = typeof day === 'string' && /^(\d{4})-(\d{2})-(\d{2})/.exec(day)
     return m ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(x)
 }

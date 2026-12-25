@@ -7,9 +7,10 @@ export default {
   title: 'Order Completion Success',
   goal: '95%',
   set: 'manualCompletions',
-  // || 1: a division filter can empty the set
-  current: (rows) =>
-    `${100 - (total(rows, 'ManualCompletionCount') * 100.0 / (total(rows, 'TotalCount') || 1)).toFixed(0)}%`,
+  // a division filter can empty the set, and nothing to count is not 100%
+  current: (rows) => (rows.length
+    ? `${100 - (total(rows, 'ManualCompletionCount') * 100.0 / total(rows, 'TotalCount')).toFixed(0)}%`
+    : 'n/a'),
   detail: driverRate({
     field: 'ManualCompletionCount',
     success: (row) => row.TotalCount - row.ManualCompletionCount,

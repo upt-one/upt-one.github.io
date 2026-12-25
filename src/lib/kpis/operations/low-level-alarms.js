@@ -1,10 +1,15 @@
-// each row is the terminal, four day counts, then the billtos behind each count. the last row
-// is the total: counts summed, billtos merged.
+// each row is the terminal, four day counts, then the billtos behind each count, like 'QT(3),FIRJAC(1)'.
+// the last row is the total: counts summed, and each billto once with its own sum.
 const counts = [1, 2, 3, 4]
 const billtos = [5, 6, 7, 8]
 
-const merged = (rows, i) =>
-  [...new Set(rows.map((row) => row[i]).filter((x) => x !== '').join(',').split(','))].join(',')
+const merged = (rows, i) => {
+  const sums = new Map()
+  for (const [, billto, n] of rows.map((row) => row[i]).join(',').matchAll(/([^,]+)\((\d+)\)/g)) {
+    sums.set(billto, (sums.get(billto) ?? 0) + Number(n))
+  }
+  return [...sums].map(([billto, n]) => `${billto}(${n})`).join(',')
+}
 
 export default {
   id: 'low-level-alarms',

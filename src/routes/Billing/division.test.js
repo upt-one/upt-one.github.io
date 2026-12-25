@@ -60,10 +60,14 @@ describe('V2 payload', () => {
     expect(tile(k, 'Unbilled Revenue - Total').kfil).toBe('ivh_revtype2')
     expect(tile(k, 'Mobile Capture Success').kfil).toBe('ord_revtype2')
   })
-  it('survives a filter that empties a driver-stat tile', async () => {
+  it('a filter that empties a rate leaves nothing to count, not 0% or 100% (#182)', async () => {
+    const k = await getKPIs(base(), 'a division with no rows')
+    expect(cur(k, 'Mobile Capture Success')).toBe('n/a')
+    expect(cur(k, 'Order Completion Success')).toBe('n/a')
+  })
+  it('a real 0% still says 0%', async () => {
     const d = base()
-    d.EbeV1.MobileCaptureV2 = d.EbeV1.MobileCaptureV2.filter((r) => r.ord_revtype1 === 'UPT')
-    const k = await getKPIs(d, 'FLRT')
-    expect(cur(k, 'Mobile Capture Success')).toBe('0%')
+    d.EbeV1.MobileCaptureV2[0].DriverScanCount = 0
+    expect(cur(await getKPIs(d, 'FLRT'), 'Mobile Capture Success')).toBe('0%')
   })
 })

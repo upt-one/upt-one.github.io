@@ -143,4 +143,8 @@
   .table > :not(caption) > * > *:not(.no-override) {
     background-color: inherit !important;
   }
+  /* bootstrap colors a dark row's cells, not the row, so there was nothing to inherit (#186) */
+  tr.table-dark {
+    background-color: var(--bs-table-bg);
+  }
 </style>

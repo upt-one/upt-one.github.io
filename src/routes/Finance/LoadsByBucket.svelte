@@ -4,6 +4,7 @@
   // dataset. The join and rollup live in loads-by-bucket.js so they can be tested.
   import { data } from '$lib/data.js'
   import { downloadcsv } from '$lib/csvdownloader'
+  import { easternDay } from '$lib/frtl-utility.js'
   import { track } from '$lib/telemetry.js'
   import Card from '$lib/Card.svelte'
   import {
@@ -77,7 +78,7 @@
     company = ''; terminal = ''; bucket = ''; from = ''; to = ''; search = ''
   }
 
-  const stamp = () => new Date().toISOString().substring(0, 10)
+  const stamp = () => easternDay(Date.now())
   const exportAll = () => downloadcsv(toExportRows(filtered), null, `loads-by-bucket-${stamp()}`, 'loads-by-bucket')
   const exportRows = (rows, name) =>
     downloadcsv(toExportRows(rows), null, `loads-by-bucket-${name}-${stamp()}`, 'loads-by-bucket')
@@ -120,7 +121,12 @@
       <div class="row g-2 mb-3 align-items-end">
         <div class="col-6 col-lg-2">
           <label class="form-label small mb-1" for="lbb-company">Company</label>
-          <select id="lbb-company" class="form-select form-select-sm" bind:value={company}>
+          <!-- the terminal goes with its company, or it keeps filtering from a box that looks empty -->
+          <select
+            id="lbb-company"
+            class="form-select form-select-sm"
+            bind:value={company}
+            on:change={() => (terminal = '')}>
             <option value="">All</option>
             {#each companies as c}<option value={c}>{c}</option>{/each}
           </select>
