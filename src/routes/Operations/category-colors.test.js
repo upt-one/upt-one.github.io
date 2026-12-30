@@ -1,5 +1,5 @@
 // every category the feeds send gets a color of its own (#146). the names are the ones in
-// LoadsByTypeV2.sql, AvgDailyLoadsV2.sql and DriversByFleetByTerminalV1.sql
+// LoadsByTypeV3.sql,AvgDailyLoadsV2.sql and DriversByFleetByTerminalV1.sql
 import { it, expect } from 'vitest'
 import loadsByType from '$lib/kpis/operations/loads-by-type.js'
 import loadsByMonth from '$lib/kpis/operations/average-loads-by-month.js'
@@ -10,7 +10,7 @@ const fleets = ['WTR', 'DRY', 'CHM', 'GAS', 'OTH']
 const d = {
   OperationsV1: {
     tds: '2026-12-23T10:00:00-05:00',
-    LoadsByTypeV2: loads.map((cat) => ({ cat, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 })),
+    LoadsByTypeV3: loads.map((cat) => ({ cat, WeekStart: '2026-12-14', WeekLabel: '12/14', Cnt: 1 })),
     AvgDailyLoadsV2: loads.map((CAT) => ({ CAT, 'FM01-01': 1 })),
     DriversByFleetByTerminalV1: fleets.map((Fleet) => ({ Terminal: 'JAC', Fleet, Cnt: 1 })),
     ICDriversByTerminalV1: [],

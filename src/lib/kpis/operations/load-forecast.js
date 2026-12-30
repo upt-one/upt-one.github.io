@@ -3,12 +3,12 @@ import { byTerminal, dayColumns, next10, onDay, reaches } from '../terminal-days
 const isWeekend = (date) => [0, 6].includes(date.getDay())
 
 // scheduled drivers times the terminal's loads per driver (ALC). the bar to reach is the
-// terminal's own 6 week average, M-F or S+S, not the numbers in TargetsV1.
+// terminal's own 6 week average, M-F or S+S, not the numbers in TargetsV2.
 export default {
   id: 'load-forecast',
   title: ['Load Forecast vs Targets (Gas)', 'Using 6 Wk ALC + Driver/Day'],
   size: 12,
-  compute: ({ OperationsV1: { tds, DriverCountPerDayV1: drivers, LoadHistoryV1: history } }) => drivers
+  compute: ({ OperationsV1: { tds, DriverCountPerDayV1: drivers, LoadHistoryV2: history } }) => drivers
     .map((row) => [row, byTerminal(history, row.Terminal)])
     .filter(([, average]) => average)
     .map(([row, average]) => ({

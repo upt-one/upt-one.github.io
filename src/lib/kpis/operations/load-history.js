@@ -5,7 +5,7 @@ export default {
   id: 'load-history',
   title: ['Load History vs Forecast (Gas)', 'Daily Actuals + 6 Wk Avgs'],
   size: 12,
-  compute: ({ OperationsV1: { tds, LoadHistoryV1: history, DriverCountPerDayV1: drivers } }) => history
+  compute: ({ OperationsV1: { tds, LoadHistoryV2: history, DriverCountPerDayV1: drivers } }) => history
     .map((row) => [row, byTerminal(drivers, row.Terminal)])
     .filter(([, scheduled]) => scheduled)
     .map(([row, scheduled]) => ({

@@ -1,24 +1,21 @@
 import { FleetColors } from '../../chart-shared.js'
-import { addDays, feedDay } from '../../frtl-utility.js'
 import { bar, barOptions } from '../charts.js'
-import { shortDay } from '../format.js'
 
-// the feed's columns are weeks back, oldest first on the chart
-const weeks = [6, 5, 4, 3, 2, 1]
+const unique = (values) => [...new Set(values)]
 
+// the feed cuts the weeks, monday to sunday, and names each one. nothing here works out a date.
 export default {
   id: 'loads-by-type',
-  title: ['Loads/Type', '6 Weeks'],
+  title: ['Loads/Type', '6 Weeks, Mon-Sun'],
   size: 12,
-  compute: ({ OperationsV1: { tds, LoadsByTypeV2: rows } }) => {
-    const today = feedDay(tds)
-    const monday = addDays(today, 1 - today.getDay())
+  compute: ({ OperationsV1: { LoadsByTypeV3: rows } }) => {
+    const weeks = unique(rows.map((x) => x.WeekStart)).sort()
     return bar(
-      weeks.map((w) => shortDay(addDays(monday, -7 * w))),
-      rows.map((x) => ({
-        label: x.cat,
-        backgroundColor: FleetColors[x.cat],
-        data: weeks.map((w) => x[w]),
+      weeks.map((week) => rows.find((x) => x.WeekStart === week).WeekLabel),
+      unique(rows.map((x) => x.cat)).map((cat) => ({
+        label: cat,
+        backgroundColor: FleetColors[cat],
+        data: weeks.map((week) => rows.find((x) => x.cat === cat && x.WeekStart === week)?.Cnt ?? 0),
       })),
       barOptions(),
     )
